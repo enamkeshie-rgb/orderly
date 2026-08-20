@@ -1,0 +1,25 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+fetchTimeout: 300000
+fetchRetries: 10
+fetchRetryMintimeout: 10000
+fetchRetryMaxtimeout: 60000
+
+overrides:
+  typescript-eslint: "8.62.0"
+  "@typescript-eslint/utils": "8.62.0"
+  "@typescript-eslint/parser": "8.62.0"
+  "@typescript-eslint/types": "8.62.0"
+  "@typescript-eslint/type-utils": "8.62.0"
+  "@typescript-eslint/visitor-keys": "8.62.0"
+  "@typescript-eslint/scope-manager": "8.62.0"
+  "@typescript-eslint/eslint-plugin": "8.62.0"
+  "@typescript-eslint/typescript-estree": "8.62.0"
+  "@typescript-eslint/project-service": "8.62.0"
+  "@typescript-eslint/tsconfig-utils": "8.62.0"
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
