@@ -18,7 +18,7 @@ packages/
   database/     Supabase client/server helpers, DB types, tenant middleware
   ui/           Shared React UI components
   validators/   Zod schemas for stores, products, orders, suppliers, POs
-supabase/       Local Supabase config, migrations, seed data
+supabase/       Supabase config, migrations, seed data (applied to a hosted project)
 ```
 
 Money is stored as integer pesewas (GHS × 100) to avoid floating point issues.
@@ -27,8 +27,8 @@ Money is stored as integer pesewas (GHS × 100) to avoid floating point issues.
 
 - Node.js 22+
 - [pnpm](https://pnpm.io/) (via `corepack enable`)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase)
 - [Supabase CLI](https://supabase.com/docs/guides/cli) v2.11x+
+- A [Supabase](https://supabase.com/dashboard) account and project — this project uses **hosted Supabase**, not the local Docker stack
 
 ## Getting started
 
@@ -39,31 +39,40 @@ Money is stored as integer pesewas (GHS × 100) to avoid floating point issues.
    pnpm install
    ```
 
-2. Start the local Supabase stack (requires Docker running):
+2. Create a Supabase project at [supabase.com/dashboard](https://supabase.com/dashboard) (or use an existing one dedicated to Orderly).
+
+3. Log in and link the CLI to your project:
 
    ```bash
-   supabase start
+   supabase login
+   supabase link --project-ref <your-project-ref>
    ```
 
-   This prints your local `API URL`, `anon key`, and `service_role key`.
+   The project ref is the id in your project's dashboard URL (`supabase.com/dashboard/project/<ref>`).
 
-3. Create a `.env.local` in each app you want to run (`apps/admin`, `apps/storefront`, `apps/platform`) with:
+4. Push the schema to your hosted project:
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key from `supabase start`>
-   SUPABASE_SERVICE_ROLE_KEY=<service_role key from `supabase start`>
+   supabase db push
+   ```
+
+5. Load demo data (get your DB connection string from Project Settings → Database):
+
+   ```bash
+   psql "<your-db-connection-string>" -f supabase/seed.sql
+   ```
+
+6. Create a `.env.local` in each app you want to run (`apps/admin`, `apps/storefront`, `apps/platform`) with values from Project Settings → API:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon/publishable key>
+   SUPABASE_SERVICE_ROLE_KEY=<service_role/secret key>
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    PAYSTACK_SECRET_KEY=<your Paystack test secret key>
    ```
 
-4. (Optional) Load demo data:
-
-   ```bash
-   psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/seed.sql
-   ```
-
-5. Run an app in dev mode:
+7. Run an app in dev mode:
 
    ```bash
    pnpm --filter @orderly/storefront dev   # http://localhost:3000
@@ -77,10 +86,11 @@ Money is stored as integer pesewas (GHS × 100) to avoid floating point issues.
    pnpm turbo dev
    ```
 
-Supabase Studio is available at http://127.0.0.1:54323 once `supabase start` is running.
+Use the Supabase dashboard's Table Editor / SQL Editor for the equivalent of local Studio.
 
 ## Scripts
 
 - `pnpm turbo build` — build all apps/packages
 - `pnpm turbo lint` — lint all apps/packages
-- `supabase stop` — stop the local Supabase stack
+- `supabase db push` — apply new migrations to the linked hosted project
+- `supabase link --project-ref <ref>` — (re)link the CLI to a hosted project
